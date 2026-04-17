@@ -140,7 +140,41 @@
     #02040a;
   background-size: 100% 100%, 120% 120%, 120% 120%, 110% 110%, 6px 6px, auto;
   filter: saturate(1.25) contrast(1.08);
-  animation: dither-drift 12s ease-in-out infinite alternate;
+  animation: dither-drift 7s ease-in-out infinite alternate;
+}
+
+.dither-orbit {
+  background:
+    conic-gradient(from 0deg at 50% 50%,
+      rgba(0, 212, 255, 0),
+      rgba(0, 212, 255, 0.24),
+      rgba(87, 69, 255, 0.1),
+      rgba(0, 255, 255, 0.2),
+      rgba(0, 212, 255, 0));
+  filter: blur(22px) saturate(1.25);
+  opacity: 0.55;
+  animation: dither-orbit 16s linear infinite;
+}
+
+.dither-scan {
+  background:
+    linear-gradient(115deg,
+      transparent 0%,
+      transparent 30%,
+      rgba(0, 212, 255, 0.09) 43%,
+      rgba(0, 255, 255, 0.16) 50%,
+      rgba(91, 74, 255, 0.08) 57%,
+      transparent 70%,
+      transparent 100%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 212, 255, 0.045) 0 1px,
+      transparent 1px 9px
+    );
+  background-size: 220% 100%, 18px 18px;
+  opacity: 0.75;
+  mix-blend-mode: screen;
+  animation: dither-scan 6.5s ease-in-out infinite;
 }
 
 @keyframes dither-drift {
@@ -149,6 +183,32 @@
   }
   100% {
     background-position: 0 0, 18% 10%, 80% 0%, 44% 84%, 12px 18px, 0 0;
+  }
+}
+
+@keyframes dither-orbit {
+  0% {
+    transform: rotate(0deg) scale(1.04);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.12);
+  }
+  100% {
+    transform: rotate(360deg) scale(1.04);
+  }
+}
+
+@keyframes dither-scan {
+  0% {
+    background-position: 160% 0, 0 0;
+    opacity: 0.35;
+  }
+  45% {
+    opacity: 0.78;
+  }
+  100% {
+    background-position: -80% 0, 18px 0;
+    opacity: 0.35;
   }
 }
 

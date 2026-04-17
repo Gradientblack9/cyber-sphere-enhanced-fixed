@@ -37,18 +37,20 @@ export function DitherBackground() {
   return (
     <div className="fixed inset-0 z-[1] pointer-events-none overflow-hidden" style={style}>
       <div className="absolute inset-0 dither-fallback" />
+      <div className="absolute inset-[-12%] dither-orbit" />
+      <div className="absolute inset-0 dither-scan" />
       {isReady && (
-        <div className="absolute inset-0 opacity-80 mix-blend-screen">
+        <div className="absolute inset-0 opacity-95 mix-blend-screen">
           <Dither
             waveColor={[0, 0.55, 1]}
             disableAnimation={false}
             enableMouseInteraction={true}
-            mouseRadius={0.45}
+            mouseRadius={0.65}
             colorNum={6}
             pixelSize={3}
-            waveAmplitude={0.55}
-            waveFrequency={2.8}
-            waveSpeed={0.055}
+            waveAmplitude={0.62}
+            waveFrequency={2.25}
+            waveSpeed={0.14}
           />
         </div>
       )}
