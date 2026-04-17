@@ -1,7 +1,7 @@
 "use client"
 
 import dynamic from 'next/dynamic';
-import {useEffect, useState} from 'react';
+import {CSSProperties, useEffect, useState} from 'react';
 
 const Dither = dynamic(() => import('@/components/dither'), {
   ssr: false,
@@ -10,21 +10,39 @@ const Dither = dynamic(() => import('@/components/dither'), {
 
 export function DitherBackground() {
   const [isReady, setIsReady] = useState(false);
+  const [mousePosition, setMousePosition] = useState({x: 50, y: 35});
 
   useEffect(() => {
     const timeout = window.setTimeout(() => setIsReady(true), 250);
     return () => window.clearTimeout(timeout);
   }, []);
 
+  useEffect(() => {
+    const handlePointerMove = (event: PointerEvent) => {
+      setMousePosition({
+        x: Math.round((event.clientX / window.innerWidth) * 100),
+        y: Math.round((event.clientY / window.innerHeight) * 100),
+      });
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, {passive: true});
+    return () => window.removeEventListener('pointermove', handlePointerMove);
+  }, []);
+
+  const style = {
+    '--dither-mouse-x': `${mousePosition.x}%`,
+    '--dither-mouse-y': `${mousePosition.y}%`,
+  } as CSSProperties;
+
   return (
-    <div className="fixed inset-0 z-[1] pointer-events-none overflow-hidden">
+    <div className="fixed inset-0 z-[1] pointer-events-none overflow-hidden" style={style}>
       <div className="absolute inset-0 dither-fallback" />
       {isReady && (
         <div className="absolute inset-0 opacity-80 mix-blend-screen">
           <Dither
             waveColor={[0, 0.55, 1]}
             disableAnimation={false}
-            enableMouseInteraction={false}
+            enableMouseInteraction={true}
             mouseRadius={0.45}
             colorNum={6}
             pixelSize={3}

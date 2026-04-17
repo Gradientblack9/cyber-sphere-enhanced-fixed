@@ -220,6 +220,22 @@ function DitheredWaves({
     }
   }, [size, gl]);
 
+  useEffect(() => {
+    if (!enableMouseInteraction) return;
+
+    const handleWindowPointerMove = (event: PointerEvent) => {
+      const rect = gl.domElement.getBoundingClientRect();
+      const dpr = gl.getPixelRatio();
+      mouseRef.current.set(
+        (event.clientX - rect.left) * dpr,
+        (event.clientY - rect.top) * dpr
+      );
+    };
+
+    window.addEventListener('pointermove', handleWindowPointerMove, {passive: true});
+    return () => window.removeEventListener('pointermove', handleWindowPointerMove);
+  }, [enableMouseInteraction, gl]);
+
   const prevColor = useRef<[number, number, number]>([...waveColor]);
 
   useFrame(({clock}) => {
@@ -245,18 +261,6 @@ function DitheredWaves({
     }
   });
 
-  const handlePointerMove = (event: THREE.Event) => {
-    if (!enableMouseInteraction || !('clientX' in event)) return;
-
-    const pointerEvent = event as PointerEvent;
-    const rect = gl.domElement.getBoundingClientRect();
-    const dpr = gl.getPixelRatio();
-    mouseRef.current.set(
-      (pointerEvent.clientX - rect.left) * dpr,
-      (pointerEvent.clientY - rect.top) * dpr
-    );
-  };
-
   return (
     <>
       <mesh scale={[viewport.width, viewport.height, 1]}>
@@ -271,16 +275,6 @@ function DitheredWaves({
       <EffectComposer>
         <RetroEffect colorNum={colorNum} pixelSize={pixelSize} />
       </EffectComposer>
-
-      <mesh
-        onPointerMove={handlePointerMove}
-        position={[0, 0, 0.01]}
-        scale={[viewport.width, viewport.height, 1]}
-        visible={false}
-      >
-        <planeGeometry args={[1, 1]} />
-        <meshBasicMaterial transparent opacity={0} />
-      </mesh>
     </>
   );
 }

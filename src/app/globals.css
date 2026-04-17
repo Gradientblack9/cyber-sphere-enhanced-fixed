@@ -132,22 +132,23 @@
 /* Dither fallback keeps the background visible even when WebGL is disabled. */
 .dither-fallback {
   background:
+    radial-gradient(circle at var(--dither-mouse-x, 50%) var(--dither-mouse-y, 35%), rgba(0, 255, 255, 0.42), transparent 18%),
     radial-gradient(circle at 18% 24%, rgba(0, 212, 255, 0.3), transparent 28%),
     radial-gradient(circle at 82% 34%, rgba(91, 74, 255, 0.26), transparent 30%),
     radial-gradient(circle at 46% 76%, rgba(0, 255, 255, 0.18), transparent 34%),
     repeating-conic-gradient(from 45deg, rgba(0, 212, 255, 0.08) 0deg 18deg, rgba(0, 0, 0, 0) 18deg 36deg),
     #02040a;
-  background-size: 120% 120%, 120% 120%, 110% 110%, 6px 6px, auto;
+  background-size: 100% 100%, 120% 120%, 120% 120%, 110% 110%, 6px 6px, auto;
   filter: saturate(1.25) contrast(1.08);
   animation: dither-drift 12s ease-in-out infinite alternate;
 }
 
 @keyframes dither-drift {
   0% {
-    background-position: 0% 0%, 100% 20%, 50% 100%, 0 0, 0 0;
+    background-position: 0 0, 0% 0%, 100% 20%, 50% 100%, 0 0, 0 0;
   }
   100% {
-    background-position: 18% 10%, 80% 0%, 44% 84%, 12px 18px, 0 0;
+    background-position: 0 0, 18% 10%, 80% 0%, 44% 84%, 12px 18px, 0 0;
   }
 }
 
