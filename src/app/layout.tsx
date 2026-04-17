@@ -6,9 +6,7 @@ import {Navbar} from '@/components/navbar';
 import {Toaster} from '@/components/ui/toaster';
 import {PanicButton} from '@/components/emergency-panic-button';
 import {FirebaseClientProvider} from '@/firebase/client-provider';
-import {DitherBackground} from '@/components/dither-background';
-import {ParticleField} from '@/components/particle-field';
-import {NeonCursor} from '@/components/neon-cursor';
+import {SandParticles} from '@/components/sand-particles';
 
 export const metadata: Metadata = {
   title: 'Cyber-Sphere | Professional AI Cybersecurity Defense',
@@ -37,13 +35,13 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
         `}</style>
       </head>
       <body className="font-body antialiased min-h-screen bg-background text-foreground selection:bg-cyan-400/20 selection:text-cyan-300">
-        <DitherBackground />
-        {/* Atmospheric cyber grid background */}
-        <div className="fixed inset-0 cyber-grid pointer-events-none z-0" />
-        {/* Particle field */}
-        <ParticleField />
-        {/* Custom neon cursor */}
-        <NeonCursor />
+        <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+          <div className="professional-bg absolute inset-0" />
+          <div className="professional-orb absolute left-[-14rem] top-[-10rem] h-[30rem] w-[30rem] rounded-full" />
+          <div className="professional-orb professional-orb-secondary absolute bottom-[-16rem] right-[-10rem] h-[32rem] w-[32rem] rounded-full" />
+          <div className="cyber-grid absolute inset-0 opacity-60" />
+          <SandParticles />
+        </div>
         <FirebaseClientProvider>
           <LanguageProvider>
             <Navbar />

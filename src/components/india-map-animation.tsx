@@ -1,149 +1,265 @@
-"use client"
+"use client";
 
-import { useEffect, useState } from 'react';
-import { Activity, Globe } from 'lucide-react';
+import { useEffect, useMemo, useState } from "react";
+import { Activity, Globe, LocateFixed } from "lucide-react";
+
+type CityNode = {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  labelDx: number;
+  labelDy: number;
+  status: "secure" | "monitoring" | "alert";
+  latency: string;
+  load: string;
+  radius: number;
+};
+
+const CITY_NODES: CityNode[] = [
+  { id: "delhi", label: "Delhi", x: 47.6, y: 24.4, labelDx: 1.8, labelDy: -3.5, status: "secure", latency: "0.8ms", load: "74%", radius: 2.2 },
+  { id: "mumbai", label: "Mumbai", x: 30.6, y: 55.8, labelDx: -5.4, labelDy: -3.4, status: "monitoring", latency: "2.1ms", load: "81%", radius: 3.4 },
+  { id: "hyderabad", label: "Hyderabad", x: 45.6, y: 64.2, labelDx: 0.1, labelDy: -3.9, status: "secure", latency: "1.5ms", load: "72%", radius: 1.8 },
+  { id: "kolkata", label: "Kolkata", x: 66.2, y: 48.4, labelDx: 1.1, labelDy: -4.3, status: "alert", latency: "3.7ms", load: "88%", radius: 4.0 },
+  { id: "chennai", label: "Chennai", x: 51.9, y: 81.0, labelDx: 0.5, labelDy: -3.8, status: "monitoring", latency: "1.4ms", load: "71%", radius: 2.3 },
+];
+
+const SEA_LABELS = [
+  { label: "Arabian Sea", x: 14, y: 63 },
+  { label: "Bay of Bengal", x: 82, y: 58 },
+];
+
+function statusTone(status: CityNode["status"]) {
+  if (status === "alert") {
+    return {
+      label: "Alert",
+      pill: "bg-pink-500/20 text-pink-300",
+      glow: "rgba(236,72,153,0.42)",
+    };
+  }
+
+  if (status === "monitoring") {
+    return {
+      label: "Monitoring",
+      pill: "bg-cyan-500/20 text-cyan-300",
+      glow: "rgba(34,211,238,0.34)",
+    };
+  }
+
+  return {
+    label: "Secure",
+    pill: "bg-blue-500/20 text-blue-300",
+    glow: "rgba(96,165,250,0.34)",
+  };
+}
 
 export function IndiaMapAnimation() {
-  const [activeDots, setActiveDots] = useState<{ x: number, y: number, id: number, type: string }[]>([]);
-  const [nodeStatuses, setNodeStatuses] = useState<boolean[]>([]);
-  const [scanLinePos, setScanLinePos] = useState(0);
-  const [isMounted, setIsMounted] = useState(false);
+  const [activeId, setActiveId] = useState<string>("hyderabad");
+  const [pulseIndex, setPulseIndex] = useState(0);
 
   useEffect(() => {
-    setIsMounted(true);
-    // Initialize node statuses on the client only to avoid hydration mismatch
-    setNodeStatuses([...Array(16)].map(() => Math.random() > 0.15));
-
     const interval = setInterval(() => {
-      const types = ['THREAT', 'SECURE', 'DATA'];
-      const newDot = {
-        x: Math.random() * 40 + 30,
-        y: Math.random() * 60 + 20,
-        id: Date.now(),
-        type: types[Math.floor(Math.random() * types.length)]
-      };
-      setActiveDots(prev => [...prev.slice(-6), newDot]);
-      setNodeStatuses([...Array(16)].map(() => Math.random() > 0.15));
-    }, 1500);
+      setPulseIndex((prev) => (prev + 1) % CITY_NODES.length);
+    }, 2600);
 
-    const scanInterval = setInterval(() => {
-      setScanLinePos(prev => (prev + 0.4) % 100);
-    }, 50);
-    
-    return () => {
-      clearInterval(interval);
-      clearInterval(scanInterval);
-    };
+    return () => clearInterval(interval);
   }, []);
 
-  if (!isMounted) return <div className="w-full aspect-square max-w-[600px] bg-secondary/10 rounded-full animate-pulse mx-auto" />;
+  useEffect(() => {
+    setActiveId(CITY_NODES[pulseIndex]?.id ?? "hyderabad");
+  }, [pulseIndex]);
+
+  const activeCity = useMemo(
+    () => CITY_NODES.find((city) => city.id === activeId) ?? CITY_NODES[0],
+    [activeId]
+  );
 
   return (
-    <div className="relative w-full aspect-square max-w-[600px] mx-auto group perspective-1000">
-      <div className="absolute inset-0 bg-primary/10 rounded-full blur-[120px] opacity-40 group-hover:bg-primary/20 transition-all duration-1000"></div>
-      
-      <svg viewBox="0 0 100 100" className="w-full h-full fill-none stroke-primary/20 stroke-[0.2] transition-transform duration-700 group-hover:scale-105">
-        <defs>
-          <linearGradient id="mapGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.2" />
-            <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0.05" />
-          </linearGradient>
-          <filter id="glow">
-            <feGaussianBlur stdDeviation="1" result="coloredBlur" />
-            <feMerge>
-              <feMergeNode in="coloredBlur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-
-        <g className="opacity-5 dark:opacity-10">
-          {[...Array(11)].map((_, i) => (
-            <line key={`v-${i}`} x1={i * 10} y1="0" x2={i * 10} y2="100" stroke="currentColor" strokeWidth="0.05" />
-          ))}
-          {[...Array(11)].map((_, i) => (
-            <line key={`h-${i}`} x1="0" y1={i * 10} x2="100" y2={i * 10} stroke="currentColor" strokeWidth="0.05" />
-          ))}
-        </g>
-
-        {/* Futuristic India Geometric Path */}
-        <path 
-          d="M50,12 L53,16 L58,19 L63,22 L66,28 L71,33 L74,39 L77,46 L75,56 L70,66 L64,76 L57,86 L50,93 L43,86 L36,76 L30,66 L25,56 L23,46 L26,39 L29,33 L34,28 L37,22 L42,19 L47,16 Z" 
-          fill="url(#mapGradient)"
-          className="stroke-primary/50 stroke-[0.5]"
-          filter="url(#glow)"
-        />
-        
-        {/* Radar Scanning Line */}
-        <line 
-          x1="0" 
-          y1={scanLinePos} 
-          x2="100" 
-          y2={scanLinePos} 
-          className="stroke-primary/40 stroke-[0.4] opacity-50" 
-          filter="url(#glow)"
-        />
-
-        {activeDots.map((dot) => (
-          <g key={dot.id} className="animate-in fade-in duration-1000">
-            <circle 
-              cx={dot.x} 
-              cy={dot.y} 
-              r={dot.type === 'THREAT' ? '1.2' : '0.8'} 
-              className={`${dot.type === 'THREAT' ? 'fill-accent animate-ping' : 'fill-primary'} opacity-40`} 
-            />
-            <circle 
-              cx={dot.x} 
-              cy={dot.y} 
-              r="0.4" 
-              className={dot.type === 'THREAT' ? 'fill-accent' : 'fill-primary'} 
-            />
-          </g>
-        ))}
-      </svg>
-
-      {/* HUD Information Overlay */}
-      <div className="absolute top-8 right-8 p-5 glass-morphism rounded-2xl shadow-xl transition-all group-hover:translate-x-2">
-        <div className="flex items-center gap-2 mb-4">
-          <Activity className="h-4 w-4 text-primary animate-pulse" />
-          <span className="text-[10px] font-bold uppercase tracking-widest text-primary">Node Telemetry</span>
+    <div className="relative mx-auto w-full max-w-[760px]">
+      <div className="map-shell overflow-hidden rounded-[34px] border border-border/80 bg-card/80 p-5 shadow-[0_28px_80px_rgba(15,23,42,0.12)] backdrop-blur-md sm:p-7">
+        <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <div className="text-[11px] font-semibold uppercase tracking-[0.28em] text-primary">
+              India Security Mesh
+            </div>
+            <h3 className="mt-2 text-2xl font-bold text-foreground">
+              Real-time defensive coverage across major Indian cities
+            </h3>
+          </div>
+          <div className="rounded-2xl border border-primary/15 bg-primary/10 px-4 py-3 text-left sm:min-w-[156px] sm:text-right">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-primary">
+              Active Region
+            </div>
+            <div className="mt-1 text-sm font-bold text-foreground">{activeCity.label}</div>
+          </div>
         </div>
-        <div className="space-y-3">
-          {[
-            { city: 'DEL', val: '0.02ms', state: 'OK' },
-            { city: 'MUM', val: '4.8s', state: 'ATTACK', alert: true },
-            { city: 'BLR', val: '0.01ms', state: 'OK' },
-          ].map((item, i) => (
-            <div key={i} className="flex justify-between items-center gap-8 border-b border-border/10 pb-2 last:border-0">
-              <span className="text-[9px] font-mono font-bold">{item.city}</span>
-              <div className="flex items-center gap-3">
-                <span className={`text-[8px] font-bold ${item.alert ? 'text-accent animate-pulse' : 'text-green-500'}`}>{item.state}</span>
-                <span className="text-[7px] font-mono opacity-50">{item.val}</span>
+
+        <div className="map-board relative overflow-hidden rounded-[30px] border border-primary/15 p-4">
+          <div className="map-board-grid absolute inset-0" />
+
+          <div className="relative z-10 mr-auto aspect-[667/777] w-full max-w-[560px] lg:-ml-10">
+            <img
+              src="https://upload.wikimedia.org/wikipedia/commons/b/b4/India_outline.svg"
+              alt="Outline map of India"
+              className="pointer-events-none absolute inset-0 h-full w-full object-contain opacity-100"
+            />
+            <div className="india-map-fill absolute inset-0" />
+
+            <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full">
+              <defs>
+                <filter id="softGlow">
+                  <feGaussianBlur stdDeviation="1.4" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              {SEA_LABELS.map((item) => (
+                <text
+                  key={item.label}
+                  x={item.x}
+                  y={item.y}
+                  textAnchor="middle"
+                  fontSize="4.1"
+                  className="fill-sky-300/55"
+                  style={{ fontStyle: "italic", fontWeight: 700 }}
+                >
+                  {item.label}
+                </text>
+              ))}
+
+              {CITY_NODES.map((city) => {
+                const tone = statusTone(city.status);
+                const isActive = city.id === activeId;
+                return (
+                  <g
+                    key={city.id}
+                    onMouseEnter={() => setActiveId(city.id)}
+                    onClick={() => setActiveId(city.id)}
+                    style={{ cursor: "pointer" }}
+                  >
+                    <circle
+                      cx={city.x}
+                      cy={city.y}
+                      r={isActive ? city.radius + 1.35 : city.radius + 0.55}
+                      fill={tone.glow}
+                      filter="url(#softGlow)"
+                      className={isActive ? "map-node-ring" : ""}
+                    />
+                    <circle
+                      cx={city.x}
+                      cy={city.y}
+                      r={city.radius}
+                      fill="#f472b6"
+                      opacity={0.94}
+                    />
+                    <text
+                      x={city.x + city.labelDx}
+                      y={city.y + city.labelDy}
+                      textAnchor="middle"
+                      fontSize={isActive ? "3.35" : "3.1"}
+                      className="fill-slate-100"
+                      style={{ fontWeight: 700 }}
+                    >
+                      {city.label}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+        </div>
+
+        <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+          <div className="rounded-[22px] border border-border/70 bg-background/70 p-4 dark:bg-background/30">
+            <div className="mb-4 flex items-center gap-2">
+              <Activity className="h-4 w-4 text-primary" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary">
+                Node Telemetry
+              </span>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="telemetry-tile rounded-2xl border border-border/60 bg-card/80 p-4">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                  Selected
+                </div>
+                <div className="mt-3 text-[1.75rem] font-bold leading-none text-foreground">
+                  {activeCity.label}
+                </div>
+              </div>
+              <div className="telemetry-tile rounded-2xl border border-border/60 bg-card/80 p-4">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                  Latency
+                </div>
+                <div className="mt-3 text-[1.75rem] font-bold leading-none text-foreground">
+                  {activeCity.latency}
+                </div>
+              </div>
+              <div className="telemetry-tile rounded-2xl border border-border/60 bg-card/80 p-4">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                  Secure Load
+                </div>
+                <div className="mt-3 text-[1.75rem] font-bold leading-none text-foreground">
+                  {activeCity.load}
+                </div>
               </div>
             </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="absolute bottom-8 left-8 p-5 glass-morphism rounded-2xl shadow-xl transition-all group-hover:-translate-x-2">
-        <div className="flex items-center gap-2 mb-4">
-          <Globe className="h-4 w-4 text-primary" />
-          <span className="text-[10px] font-bold uppercase tracking-widest">Global Sync</span>
-        </div>
-        <div className="grid grid-cols-8 gap-1">
-          {nodeStatuses.map((isSecure, i) => (
-            <div 
-              key={i} 
-              className={`h-4 w-1.5 rounded-sm transition-all duration-700 ${isSecure ? 'bg-primary/40' : 'bg-accent animate-pulse'}`}
-            />
-          ))}
-        </div>
-        <div className="mt-4 flex justify-between items-center pt-3 border-t border-border/10">
-          <div className="flex items-center gap-2">
-             <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse"></div>
-             <span className="text-[8px] font-bold opacity-70">IDENTITY VERIFIED</span>
           </div>
-          <span className="text-[8px] font-mono opacity-40">NODE-CS-{activeDots.length}</span>
+
+          <div className="rounded-[22px] border border-border/70 bg-background/70 p-4 dark:bg-background/30">
+            <div className="mb-4 flex items-center gap-2">
+              <Globe className="h-4 w-4 text-primary" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary">
+                Response State
+              </span>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {CITY_NODES.slice(0, 4).map((city) => {
+                const tone = statusTone(city.status);
+                return (
+                  <button
+                    key={city.id}
+                    type="button"
+                    onClick={() => setActiveId(city.id)}
+                    className={`telemetry-panel rounded-2xl border p-4 text-left transition-colors ${
+                      activeId === city.id
+                        ? "border-primary/50 bg-primary/10"
+                        : "border-border/60 bg-card/70 hover:border-primary/25"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="truncate text-base font-semibold leading-none text-foreground">
+                          {city.label}
+                        </div>
+                        <div className="mt-2 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                          {city.latency} latency
+                        </div>
+                      </div>
+                      <div className="shrink-0 text-right text-[11px] font-semibold text-muted-foreground">
+                        Load
+                        <div className="mt-1 text-sm text-foreground">{city.load}</div>
+                      </div>
+                    </div>
+                    <div className="mt-4">
+                      <span className={`inline-flex rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] ${tone.pill}`}>
+                        {tone.label}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-4 rounded-2xl border border-primary/10 bg-card/70 px-4 py-3 shadow-[0_16px_40px_rgba(15,23,42,0.08)]">
+          <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-primary">
+            <LocateFixed className="h-3.5 w-3.5" />
+            Hover or tap a city node
+          </div>
         </div>
       </div>
     </div>

@@ -1,95 +1,75 @@
-"use client"
+"use client";
 
-import { NeuralBrain } from '@/components/neural-brain';
-import { useLanguage } from '@/components/language-context';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { 
-  Shield, Lock, Search, Eye, Globe, Zap, Scale, Gavel,
-  Handshake, ArrowRight, Activity, Terminal, Cpu, Fingerprint
-} from 'lucide-react';
-import Link from 'next/link';
-import { useState, useEffect, useRef, useCallback } from 'react';
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import {
+  Activity,
+  ArrowRight,
+  Cpu,
+  Eye,
+  Fingerprint,
+  Gavel,
+  Globe,
+  Handshake,
+  Lock,
+  Scale,
+  Search,
+  Shield,
+  Terminal,
+} from "lucide-react";
+import { useLanguage } from "@/components/language-context";
+import { HeroOrbScene } from "@/components/hero-orb-scene";
 
-function NeonButton({ children, href, variant = 'primary', className = '', onClick }: {
+function NeonButton({
+  children,
+  href,
+  variant = "primary",
+}: {
   children: React.ReactNode;
-  href?: string;
-  variant?: 'primary' | 'outline';
-  className?: string;
-  onClick?: () => void;
+  href: string;
+  variant?: "primary" | "outline";
 }) {
-  const btnRef = useRef<HTMLButtonElement>(null);
+  const classes =
+    variant === "primary"
+      ? "group relative inline-flex h-14 items-center justify-center overflow-hidden rounded-full border border-primary/60 bg-primary px-8 text-sm font-semibold text-primary-foreground shadow-[0_18px_50px_rgba(14,165,233,0.18)] transition-all duration-300 hover:-translate-y-1 hover:bg-primary/90 hover:shadow-[0_24px_60px_rgba(14,165,233,0.3)]"
+      : "group relative inline-flex h-14 items-center justify-center overflow-hidden rounded-full border border-border bg-background/70 px-8 text-sm font-semibold text-foreground transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:bg-card";
 
-  const handleClick = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
-    const btn = btnRef.current;
-    if (!btn) return;
-    const rect = btn.getBoundingClientRect();
-    const ripple = document.createElement('span');
-    ripple.style.cssText = `
-      position:absolute; border-radius:50%;
-      background:radial-gradient(circle,rgba(0,212,255,0.7),transparent);
-      width:80px; height:80px;
-      left:${e.clientX - rect.left - 40}px;
-      top:${e.clientY - rect.top - 40}px;
-      animation: ripple-neon 0.6s linear forwards;
-      pointer-events:none; z-index:10;
-    `;
-    btn.appendChild(ripple);
-    setTimeout(() => ripple.remove(), 600);
-    onClick?.();
-  }, [onClick]);
-
-  const baseClass = variant === 'primary'
-    ? `relative overflow-hidden h-14 px-10 text-base font-bold rounded-full transition-all duration-200
-       bg-cyan-500 text-black border border-cyan-400
-       hover:bg-cyan-400 hover:scale-105
-       active:scale-95 active:brightness-150
-       shadow-[0_0_20px_rgba(0,212,255,0.4),0_0_60px_rgba(0,212,255,0.1)]
-       hover:shadow-[0_0_35px_rgba(0,212,255,0.7),0_0_80px_rgba(0,212,255,0.2)]
-       active:shadow-[0_0_50px_rgba(0,212,255,1),inset_0_0_20px_rgba(0,212,255,0.3)]`
-    : `relative overflow-hidden h-14 px-10 text-base font-bold rounded-full transition-all duration-200
-       bg-transparent text-cyan-400 border border-cyan-400/50
-       hover:border-cyan-400 hover:text-cyan-300 hover:scale-105
-       active:scale-95 active:brightness-150
-       hover:shadow-[0_0_20px_rgba(0,212,255,0.3)]
-       active:shadow-[0_0_40px_rgba(0,212,255,0.8),inset_0_0_15px_rgba(0,212,255,0.15)]`;
-
-  const inner = (
-    <button ref={btnRef} className={`${baseClass} ${className}`} onClick={handleClick} style={{ cursor: 'none' }}>
-      <span className="relative z-10 flex items-center gap-2">{children}</span>
-    </button>
+  return (
+    <Link href={href}>
+      <button className={classes}>
+        <span className="absolute inset-0 bg-[linear-gradient(120deg,transparent_0%,rgba(255,255,255,0.18)_35%,transparent_65%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+        <span className="relative z-10 flex items-center gap-2">{children}</span>
+      </button>
+    </Link>
   );
-
-  if (href) return <Link href={href}>{inner}</Link>;
-  return inner;
 }
 
-function CyberCard({ icon, title, desc, href, color }: {
-  icon: React.ReactNode; title: string; desc: string; href: string; color: string;
+function CyberCard({
+  icon,
+  title,
+  desc,
+  href,
+  delay = 0,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  desc: string;
+  href: string;
+  delay?: number;
 }) {
   return (
-    <Link href={href} className="group block">
-      <div className={`
-        relative p-8 h-full rounded-[2rem] border transition-all duration-500 overflow-hidden
-        bg-[rgba(0,10,20,0.6)] border-white/5
-        hover:border-cyan-400/40
-        hover:-translate-y-2
-        hover:shadow-[0_0_30px_rgba(0,212,255,0.1),0_25px_50px_rgba(0,0,0,0.4)]
-        active:scale-[0.97]
-      `}>
-        {/* Top edge glow on hover */}
-        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-400 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-        {/* Corner accent */}
-        <div className="absolute top-3 right-3 w-2 h-2 border-t border-r border-cyan-400/0 group-hover:border-cyan-400/60 transition-all duration-500" />
-        <div className="absolute bottom-3 left-3 w-2 h-2 border-b border-l border-cyan-400/0 group-hover:border-cyan-400/60 transition-all duration-500" />
-
-        <div className={`p-4 rounded-2xl bg-black/40 border border-white/5 w-fit mb-8 ${color} group-hover:rotate-6 group-hover:scale-110 transition-all duration-500`}>
+    <Link href={href} className="group block h-full">
+      <div
+        className="reveal-card cyber-card h-full rounded-[28px] border border-border/70 bg-card/80 p-7 shadow-[0_20px_50px_rgba(15,23,42,0.08)] backdrop-blur-sm transition-all duration-300 hover:border-primary/35"
+        style={{ animationDelay: `${delay}ms` }}
+      >
+        <div className="mb-6 inline-flex rounded-2xl border border-primary/15 bg-primary/10 p-4 text-primary transition-transform duration-300 group-hover:scale-105 group-hover:rotate-3">
           {icon}
         </div>
-        <h3 className="text-xl font-bold mb-3 font-mono group-hover:text-cyan-400 transition-colors duration-300">{title}</h3>
-        <p className="text-sm text-white/40 leading-relaxed">{desc}</p>
-        <div className="mt-8 flex items-center gap-2 text-[10px] font-bold uppercase text-cyan-400 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-0 group-hover:translate-x-1">
-          Deploy Instance <ArrowRight className="h-3 w-3" />
+        <h3 className="mb-3 text-xl font-bold text-foreground">{title}</h3>
+        <p className="text-sm leading-6 text-muted-foreground">{desc}</p>
+        <div className="mt-8 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+          Open Tool <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
         </div>
       </div>
     </Link>
@@ -104,238 +84,333 @@ export default function Home() {
   useEffect(() => {
     setMounted(true);
     const events = [
-      "Node Delta-7 verified in Mumbai.",
-      "Blocked suspicious redirect from anonymous origin.",
-      "Neural weights updated for Deepfake Detection Engine.",
-      "SDG-16 Justice Index: Improved regional stability.",
-      "Identity scan complete: User Node 8821 secured.",
-      "Enterprise firewall sync'd with Global Mesh.",
-      "Threat neutralized: CVE-2024-X on public node.",
-      "Anomaly detected: Port 443 scan blocked.",
-      "AI model confidence: 99.7% — threat classified.",
+      "Mumbai node hardened after credential sweep.",
+      "Suspicious redirect blocked across public gateway.",
+      "Video authenticity model retrained with fresh telemetry.",
+      "Regional justice index signal stabilized for SDG-16 view.",
+      "Identity mesh synchronized across enterprise devices.",
+      "Phishing campaign signature isolated before propagation.",
+      "Port scan intercepted and quarantined at perimeter edge.",
+      "Threat confidence recalculated with low false-positive bias.",
     ];
+
     const interval = setInterval(() => {
-      setFeed(prev => [events[Math.floor(Math.random() * events.length)], ...prev.slice(0, 4)]);
-    }, 3500);
+      setFeed((prev) => [
+        events[Math.floor(Math.random() * events.length)],
+        ...prev.slice(0, 4),
+      ]);
+    }, 3200);
+
     return () => clearInterval(interval);
   }, []);
 
   const features = [
-    { icon: <Search className="h-6 w-6" />, title: t('tools.fakeMessage'), desc: "Proprietary AI linguists detecting phishing and synthetic fraud.", href: "/tools/fake-message", color: "text-blue-400" },
-    { icon: <Globe className="h-6 w-6" />, title: t('tools.linkScanner'), desc: "Real-time verification against global malicious databases.", href: "/tools/link-scanner", color: "text-red-400" },
-    { icon: <Lock className="h-6 w-6" />, title: t('tools.passwordChecker'), desc: "Entropy analysis for military-grade credential hardening.", href: "/tools/password-checker", color: "text-green-400" },
-    { icon: <Eye className="h-6 w-6" />, title: t('tools.deepfakeVerifier'), desc: "Multi-layered neural forensics for authenticating media.", href: "/tools/deepfake-verifier", color: "text-purple-400" },
+    {
+      icon: <Search className="h-6 w-6" />,
+      title: t("tools.fakeMessage"),
+      desc: "Detect suspicious language, urgency traps, and impersonation patterns in real time.",
+      href: "/tools/fake-message",
+    },
+    {
+      icon: <Globe className="h-6 w-6" />,
+      title: t("tools.linkScanner"),
+      desc: "Check URLs against threat signals before anyone on your team opens them.",
+      href: "/tools/link-scanner",
+    },
+    {
+      icon: <Lock className="h-6 w-6" />,
+      title: t("tools.passwordChecker"),
+      desc: "Measure password strength and get practical fixes for risky credentials.",
+      href: "/tools/password-checker",
+    },
+    {
+      icon: <Eye className="h-6 w-6" />,
+      title: t("tools.deepfakeVerifier"),
+      desc: "Review media authenticity with fast forensic signals and confidence scoring.",
+      href: "/tools/deepfake-verifier",
+    },
+  ];
+
+  const statCards = [
+    { value: "12.8M+", label: "Protected Scans" },
+    { value: "99.999%", label: "Platform Uptime" },
+    { value: "4.2M", label: "Threats Blocked" },
   ];
 
   return (
-    <div className="flex flex-col gap-0 overflow-x-hidden relative">
-
-      {/* ── HERO ── */}
-      <section className="relative min-h-[95vh] flex items-center py-20 overflow-hidden">
-        {/* Atmospheric radial glow */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[600px] rounded-full opacity-20"
-            style={{ background: 'radial-gradient(ellipse, rgba(0,212,255,0.25) 0%, transparent 70%)' }} />
-          <div className="absolute bottom-0 right-0 w-[400px] h-[400px] rounded-full opacity-10"
-            style={{ background: 'radial-gradient(ellipse, rgba(123,47,255,0.5) 0%, transparent 70%)' }} />
-        </div>
-
-        <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center w-full relative z-10">
-          {/* Left copy */}
-          <div className={`space-y-8 transition-all duration-1000 ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-cyan-400/30 bg-cyan-400/5 text-cyan-400 text-[10px] font-bold uppercase tracking-widest">
-              <Activity className="h-3 w-3 animate-pulse" />
-              {t('home.hero.badge')}
+    <div className="relative flex flex-col overflow-x-hidden">
+      <section className="relative overflow-hidden pb-20 pt-16">
+        <div className="mx-auto grid min-h-[92vh] w-full max-w-7xl items-center gap-12 px-6 lg:grid-cols-[minmax(0,1fr)_minmax(340px,0.9fr)]">
+          <div
+            className={`max-w-3xl space-y-8 transition-all duration-700 ${
+              mounted ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
+            }`}
+          >
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.28em] text-primary animate-float-slow">
+              <Activity className="h-3.5 w-3.5" />
+              {t("home.hero.badge")}
             </div>
-            <h1 className="text-6xl md:text-7xl font-mono font-bold leading-[0.9] tracking-tighter">
-              <span className="text-white/90">{t('home.hero.title1')}</span><br />
-              <span className="text-cyan-400 neon-flicker" style={{
-                textShadow: '0 0 20px rgba(0,212,255,0.8), 0 0 60px rgba(0,212,255,0.3)'
-              }}>{t('home.hero.title2')}</span>
-            </h1>
-            <p className="text-lg text-white/40 max-w-lg leading-relaxed font-light">
-              {t('home.hero.desc')}
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 pt-4">
+
+            <div className="space-y-5">
+              <h1 className="max-w-3xl text-5xl font-bold leading-[0.92] tracking-tight text-foreground sm:text-6xl xl:text-7xl">
+                <span className="block">{t("home.hero.title1")}</span>
+                <span className="block bg-[linear-gradient(90deg,hsl(var(--foreground)),hsl(var(--primary)))] bg-clip-text text-transparent">
+                  {t("home.hero.title2")}
+                </span>
+              </h1>
+              <p className="max-w-xl text-lg leading-8 text-muted-foreground">
+                {t("home.hero.desc")}
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-4 sm:flex-row">
               <NeonButton href="/tools" variant="primary">
-                {t('home.hero.btn1')} <ArrowRight className="h-5 w-5" />
+                {t("home.hero.btn1")}
+                <ArrowRight className="h-5 w-5" />
               </NeonButton>
               <NeonButton href="/dashboard" variant="outline">
-                {t('home.hero.btn2')}
+                {t("home.hero.btn2")}
               </NeonButton>
             </div>
-            {/* Mini stats */}
-            <div className="flex gap-6 pt-4">
-              {[['12.8M+','Scans'],['99.999%','Uptime'],['4.2M','Threats Blocked']].map(([val, label]) => (
-                <div key={label} className="text-center">
-                  <div className="text-xl font-mono font-bold text-cyan-400" style={{ textShadow: '0 0 10px rgba(0,212,255,0.5)' }}>{val}</div>
-                  <div className="text-[9px] uppercase tracking-widest text-white/30">{label}</div>
+
+            <div className="grid max-w-2xl gap-4 sm:grid-cols-3">
+              {statCards.map((item, index) => (
+                <div
+                  key={item.label}
+                  className="reveal-card rounded-[24px] border border-border/80 bg-card/75 px-5 py-4 shadow-[0_18px_40px_rgba(15,23,42,0.06)] backdrop-blur-sm"
+                  style={{ animationDelay: `${index * 90}ms` }}
+                >
+                  <div className="text-2xl font-bold text-foreground">{item.value}</div>
+                  <div className="mt-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                    {item.label}
+                  </div>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Right: Neural Brain */}
-          <div className={`relative transition-all duration-1000 delay-300 ${mounted ? 'opacity-100 scale-100' : 'opacity-0 scale-90'}`}>
-            <NeuralBrain />
+          <div
+            className={`transition-all duration-700 delay-150 ${
+              mounted ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
+            }`}
+          >
+            <HeroOrbScene />
           </div>
         </div>
       </section>
 
-      {/* ── TICKER ── */}
-      <div className="border-y border-cyan-400/20 overflow-hidden whitespace-nowrap py-3"
-        style={{ background: 'linear-gradient(90deg, rgba(0,212,255,0.05), rgba(0,212,255,0.1), rgba(0,212,255,0.05))' }}>
-        <div className="flex animate-marquee gap-20">
+      <section className="border-y border-border/70 bg-card/30 py-4 backdrop-blur-sm">
+        <div className="animate-marquee flex gap-20 whitespace-nowrap">
           {[...Array(2)].map((_, i) => (
-            <div key={i} className="flex gap-20 items-center">
+            <div key={i} className="flex items-center gap-20">
               {[
-                `${t('home.ticker.scans')}: 12.8M+`,
-                `${t('home.ticker.threats')}: 4.2M`,
-                `${t('home.ticker.uptime')}: 99.999%`,
-                `${t('home.ticker.nodes')}: 2,400`,
-              ].map((item, j) => (
-                <div key={`${i}-${j}-${item}`} className="flex items-center gap-20">
-                  <span className="text-cyan-400 text-[11px] font-mono font-bold uppercase tracking-[0.35em]"
-                    style={{ textShadow: '0 0 8px rgba(0,212,255,0.6)' }}>
+                `${t("home.ticker.scans")}: 12.8M+`,
+                `${t("home.ticker.threats")}: 4.2M`,
+                `${t("home.ticker.uptime")}: 99.999%`,
+                `${t("home.ticker.nodes")}: 2,400`,
+              ].map((item) => (
+                <div key={`${i}-${item}`} className="flex items-center gap-5">
+                  <span className="text-xs font-semibold uppercase tracking-[0.28em] text-primary">
                     {item}
                   </span>
-                  <span className="text-cyan-400/20 text-xs">◆</span>
+                  <span className="text-primary/40">◆</span>
                 </div>
               ))}
             </div>
           ))}
         </div>
-      </div>
+      </section>
 
-      {/* ── INTELLIGENCE GRID ── */}
-      <section className="max-w-7xl mx-auto px-6 py-32 w-full grid md:grid-cols-12 gap-12">
-        <div className="md:col-span-4 space-y-6">
-          <div className="h-12 w-12 rounded-2xl flex items-center justify-center border border-cyan-400/20 bg-cyan-400/5">
-            <Terminal className="h-6 w-6 text-cyan-400" />
+      <section className="mx-auto grid w-full max-w-7xl gap-12 px-6 py-24 md:grid-cols-12">
+        <div className="space-y-6 md:col-span-4">
+          <div className="inline-flex rounded-2xl border border-primary/15 bg-primary/10 p-3 text-primary animate-float-slow">
+            <Terminal className="h-6 w-6" />
           </div>
-          <h2 className="text-3xl font-mono font-bold" style={{ textShadow: '0 0 20px rgba(0,212,255,0.2)' }}>
-            {t('home.intel.title')}
-          </h2>
-          <p className="text-white/40 text-sm leading-relaxed">{t('home.intel.desc')}</p>
-          {/* Live feed terminal */}
-          <div className="rounded-2xl p-4 font-mono text-[10px] space-y-2 h-[200px] overflow-hidden border border-cyan-400/10 bg-black/40">
-            <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cyan-400/10">
-              <div className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" style={{ boxShadow: '0 0 6px #00d4ff' }} />
-              <span className="text-cyan-400/50 uppercase tracking-widest text-[9px]">Live Threat Feed</span>
+          <div className="space-y-4">
+            <h2 className="text-3xl font-bold tracking-tight text-foreground">
+              {t("home.intel.title")}
+            </h2>
+            <p className="text-sm leading-7 text-muted-foreground">
+              {t("home.intel.desc")}
+            </p>
+          </div>
+
+          <div className="reveal-card rounded-[28px] border border-border/70 bg-card/80 p-5 shadow-[0_20px_60px_rgba(15,23,42,0.08)] backdrop-blur-sm">
+            <div className="mb-4 flex items-center gap-2 border-b border-border/70 pb-3">
+              <div className="h-2.5 w-2.5 rounded-full bg-primary animate-pulse" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-primary">
+                Live Threat Feed
+              </span>
             </div>
-            {feed.map((entry, idx) => (
-              <div key={idx} className="flex gap-2 animate-slide-up" style={{ opacity: 1 - idx * 0.18 }}>
-                <span className="text-cyan-400 font-bold">[SYS]</span>
-                <span className="text-white/60">{entry}</span>
-              </div>
-            ))}
-            {feed.length === 0 && <span className="text-cyan-400/30 animate-pulse">Awaiting data stream...</span>}
+            <div className="space-y-3 font-mono text-[11px]">
+              {feed.length === 0 ? (
+                <div className="text-muted-foreground">Awaiting data stream...</div>
+              ) : (
+                feed.map((entry, index) => (
+                  <div
+                    key={`${entry}-${index}`}
+                    className="flex gap-3 animate-slide-up"
+                    style={{ opacity: 1 - index * 0.15 }}
+                  >
+                    <span className="font-semibold text-primary">[SYS]</span>
+                    <span className="text-muted-foreground">{entry}</span>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
         </div>
 
-        <div className="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
-          {features.map((f, i) => (
-            <CyberCard key={i} {...f} />
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:col-span-8">
+          {features.map((feature, index) => (
+            <CyberCard key={feature.href} {...feature} delay={index * 90} />
           ))}
         </div>
       </section>
 
-      {/* ── SDG-16 SPOTLIGHT ── */}
-      <section className="py-32 relative overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none"
-          style={{ background: 'radial-gradient(ellipse 60% 60% at 50% 50%, rgba(0,212,255,0.04), transparent)' }} />
-        <div className="max-w-7xl mx-auto px-6 flex flex-col items-center text-center space-y-12 relative z-10">
+      <section className="relative py-24">
+        <div className="mx-auto flex w-full max-w-7xl flex-col items-center gap-12 px-6 text-center">
           <div className="space-y-4">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-cyan-400/30 bg-cyan-400/5 text-cyan-400 text-[10px] font-bold uppercase tracking-widest">
-              {t('home.sdg.badge')}
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.28em] text-primary animate-float-delay">
+              {t("home.sdg.badge")}
             </div>
-            <h2 className="text-4xl md:text-5xl font-mono font-bold">{t('home.sdg.title')}</h2>
-            <p className="text-white/40 max-w-2xl mx-auto leading-relaxed">{t('home.sdg.desc')}</p>
+            <h2 className="text-4xl font-bold tracking-tight text-foreground md:text-5xl">
+              {t("home.sdg.title")}
+            </h2>
+            <p className="mx-auto max-w-3xl text-base leading-8 text-muted-foreground">
+              {t("home.sdg.desc")}
+            </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full">
+
+          <div className="grid w-full gap-6 md:grid-cols-3">
             {[
-              { icon: <Scale />, title: t('home.sdg.item1.title'), desc: t('home.sdg.item1.desc') },
-              { icon: <Gavel />, title: t('home.sdg.item2.title'), desc: t('home.sdg.item2.desc') },
-              { icon: <Handshake />, title: t('home.sdg.item3.title'), desc: t('home.sdg.item3.desc') },
-            ].map((item, i) => (
-              <div key={i} className="p-8 rounded-[2rem] space-y-4 text-left border border-cyan-400/10 bg-black/30 transition-all duration-300 hover:border-cyan-400/30 hover:-translate-y-1 hover:shadow-[0_0_20px_rgba(0,212,255,0.08)]">
-                <div className="h-10 w-10 text-cyan-400">{item.icon}</div>
-                <h4 className="text-xl font-bold font-mono">{item.title}</h4>
-                <p className="text-sm text-white/40 leading-relaxed">{item.desc}</p>
+              { icon: <Scale className="h-6 w-6" />, title: t("home.sdg.item1.title"), desc: t("home.sdg.item1.desc") },
+              { icon: <Gavel className="h-6 w-6" />, title: t("home.sdg.item2.title"), desc: t("home.sdg.item2.desc") },
+              { icon: <Handshake className="h-6 w-6" />, title: t("home.sdg.item3.title"), desc: t("home.sdg.item3.desc") },
+            ].map((item, index) => (
+              <div
+                key={item.title}
+                className="reveal-card rounded-[28px] border border-border/70 bg-card/80 p-8 text-left shadow-[0_20px_60px_rgba(15,23,42,0.08)]"
+                style={{ animationDelay: `${index * 120}ms` }}
+              >
+                <div className="mb-5 text-primary">{item.icon}</div>
+                <h3 className="mb-3 text-xl font-bold text-foreground">{item.title}</h3>
+                <p className="text-sm leading-7 text-muted-foreground">{item.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── CORE TECH ── */}
-      <section className="max-w-7xl mx-auto px-6 py-32 w-full">
-        <div className="grid md:grid-cols-2 gap-20 items-center">
-          <div className="grid grid-cols-2 gap-4">
+      <section className="mx-auto w-full max-w-7xl px-6 py-24">
+        <div className="grid items-center gap-16 lg:grid-cols-2">
+          <div className="grid grid-cols-2 gap-5">
             {[
-              { icon: <Cpu className="h-8 w-8 text-cyan-400" />, val: '4.8 GHz', label: 'Neural Frequency' },
-              { icon: <Fingerprint className="h-8 w-8 text-purple-400" />, val: 'Zero', label: 'Trust Latency', offset: true },
-              { icon: <Globe className="h-8 w-8 text-cyan-400" />, val: 'Mesh', label: 'Network Topology' },
-              { icon: <Shield className="h-8 w-8 text-blue-400" />, val: 'AES-X', label: 'Protocol Standard', offset: true },
-            ].map((item, i) => (
-              <div key={i} className={`p-6 rounded-[2rem] space-y-2 border border-cyan-400/10 bg-black/30 hover:border-cyan-400/30 transition-all duration-300 hover:shadow-[0_0_20px_rgba(0,212,255,0.08)] ${item.offset ? 'translate-y-8' : ''}`}>
+              { icon: <Cpu className="h-7 w-7 text-primary" />, value: "4.8 GHz", label: "Neural Frequency" },
+              { icon: <Fingerprint className="h-7 w-7 text-sky-500" />, value: "Zero", label: "Trust Latency" },
+              { icon: <Globe className="h-7 w-7 text-teal-500" />, value: "Mesh", label: "Network Topology" },
+              { icon: <Shield className="h-7 w-7 text-indigo-500" />, value: "AES-X", label: "Protocol Standard" },
+            ].map((item, index) => (
+              <div
+                key={item.label}
+                className={`reveal-card rounded-[26px] border border-border/70 bg-card/80 p-6 shadow-[0_18px_50px_rgba(15,23,42,0.08)] ${
+                  index % 2 === 1 ? "lg:translate-y-8" : ""
+                }`}
+                style={{ animationDelay: `${index * 110}ms` }}
+              >
                 {item.icon}
-                <div className="text-2xl font-mono font-bold text-white/90">{item.val}</div>
-                <div className="text-[10px] uppercase font-bold text-white/30 tracking-widest">{item.label}</div>
+                <div className="mt-5 text-2xl font-bold text-foreground">{item.value}</div>
+                <div className="mt-1 text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                  {item.label}
+                </div>
               </div>
             ))}
           </div>
-          <div className="space-y-8">
-            <h2 className="text-4xl font-mono font-bold">{t('home.tech.title')}</h2>
-            <p className="text-white/40 leading-relaxed">{t('home.tech.desc')}</p>
+
+          <div className="space-y-7">
+            <h2 className="text-4xl font-bold tracking-tight text-foreground">
+              {t("home.tech.title")}
+            </h2>
+            <p className="text-base leading-8 text-muted-foreground">
+              {t("home.tech.desc")}
+            </p>
             <ul className="space-y-4">
-              {[t('home.tech.li1'), t('home.tech.li2'), t('home.tech.li3')].map((li, i) => (
-                <li key={i} className="flex items-center gap-3 text-sm font-medium text-white/70">
-                  <div className="h-1.5 w-1.5 rounded-full bg-cyan-400" style={{ boxShadow: '0 0 6px #00d4ff' }} />
-                  {li}
+              {[t("home.tech.li1"), t("home.tech.li2"), t("home.tech.li3")].map((item) => (
+                <li key={item} className="flex items-start gap-3 text-sm font-medium text-foreground">
+                  <span className="mt-1.5 h-2 w-2 rounded-full bg-primary animate-pulse" />
+                  <span className="leading-7 text-muted-foreground">{item}</span>
                 </li>
               ))}
             </ul>
             <NeonButton href="/tools" variant="primary">
-              Explore Tools <ArrowRight className="h-5 w-5" />
+              Explore Tools
+              <ArrowRight className="h-5 w-5" />
             </NeonButton>
           </div>
         </div>
       </section>
 
-      {/* ── FOOTER ── */}
-      <footer className="border-t border-cyan-400/10 py-20 bg-black/30">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid md:grid-cols-4 gap-12 mb-20">
-            <div className="col-span-2 space-y-6">
-              <Link href="/" className="flex items-center gap-2 group">
-                <Shield className="h-8 w-8 text-cyan-400 group-hover:scale-110 transition-transform" style={{ filter: 'drop-shadow(0 0 8px #00d4ff)' }} />
-                <span className="text-2xl font-mono font-bold text-white/90">Cyber<span className="text-cyan-400" style={{ textShadow: '0 0 10px rgba(0,212,255,0.8)' }}>-Sphere</span></span>
+      <footer className="border-t border-border/70 bg-card/40 py-16">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="mb-14 grid gap-12 md:grid-cols-4">
+            <div className="space-y-5 md:col-span-2">
+              <Link href="/" className="flex items-center gap-3">
+                <Shield className="h-8 w-8 text-primary" />
+                <span className="text-2xl font-bold text-foreground">
+                  Cyber<span className="text-primary">-Sphere</span>
+                </span>
               </Link>
-              <p className="text-sm text-white/30 leading-relaxed">{t('footer.desc')}</p>
+              <p className="max-w-xl text-sm leading-7 text-muted-foreground">
+                {t("footer.desc")}
+              </p>
             </div>
+
             <div className="space-y-4">
-              <h5 className="font-bold text-sm uppercase tracking-widest text-white/50">Architecture</h5>
-              <ul className="space-y-2 text-sm text-white/30">
-                {[['Tools', '/tools'], ['Dashboard', '/dashboard'], ['Admin', '/admin']].map(([label, href]) => (
-                  <li key={href}><Link href={href} className="hover:text-cyan-400 transition-colors">{label}</Link></li>
+              <h5 className="text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">
+                Architecture
+              </h5>
+              <ul className="space-y-3 text-sm text-muted-foreground">
+                {[
+                  ["Tools", "/tools"],
+                  ["Dashboard", "/dashboard"],
+                  ["Admin", "/admin"],
+                ].map(([label, href]) => (
+                  <li key={href}>
+                    <Link href={href} className="transition-colors hover:text-primary">
+                      {label}
+                    </Link>
+                  </li>
                 ))}
               </ul>
             </div>
+
             <div className="space-y-4">
-              <h5 className="font-bold text-sm uppercase tracking-widest text-white/50">Protocol</h5>
-              <ul className="space-y-2 text-sm text-white/30">
-                {['Privacy Nexus', 'Legal Framework', 'SDG Compliance'].map(label => (
-                  <li key={label}><Link href="#" className="hover:text-cyan-400 transition-colors">{label}</Link></li>
+              <h5 className="text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">
+                Protocol
+              </h5>
+              <ul className="space-y-3 text-sm text-muted-foreground">
+                {["Privacy Nexus", "Legal Framework", "SDG Compliance"].map((label) => (
+                  <li key={label}>
+                    <Link href="#" className="transition-colors hover:text-primary">
+                      {label}
+                    </Link>
+                  </li>
                 ))}
               </ul>
             </div>
           </div>
-          <div className="pt-12 border-t border-cyan-400/10 flex flex-col md:flex-row justify-between items-center gap-6">
-            <div className="text-[10px] font-mono text-white/20 uppercase tracking-[0.3em]">{t('footer.rights')}</div>
-            <div className="flex gap-6">
-              <Link href="#" className="text-white/20 hover:text-cyan-400 transition-colors"><Globe className="h-5 w-5" /></Link>
-              <Link href="#" className="text-white/20 hover:text-cyan-400 transition-colors"><Terminal className="h-5 w-5" /></Link>
+
+          <div className="flex flex-col items-center justify-between gap-5 border-t border-border/70 pt-8 md:flex-row">
+            <div className="text-xs font-medium uppercase tracking-[0.24em] text-muted-foreground">
+              {t("footer.rights")}
+            </div>
+            <div className="flex gap-5 text-muted-foreground">
+              <Link href="#" className="transition-colors hover:text-primary">
+                <Globe className="h-5 w-5" />
+              </Link>
+              <Link href="#" className="transition-colors hover:text-primary">
+                <Terminal className="h-5 w-5" />
+              </Link>
             </div>
           </div>
         </div>
